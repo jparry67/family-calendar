@@ -3,33 +3,52 @@ import { ArrowLeftToLine } from 'lucide-react';
 import { getMonthName } from '../utils/dateHelpers';
 
 function Sidebar({ year, onMonthClick, collapsed, onToggle, sidebarWidth }) {
-  const months = Array.from({ length: 12 }, (_, idx) => idx + 1);
+  const months = Array.from({ length: 12 }, (_, idx) => idx);
 
   return (
     <aside
       style={{
         width: sidebarWidth,
         borderRight: '1px solid black',
-        padding: collapsed ? '16px 8px' : '24px 16px',
-        overflowY: 'auto',
+        position: 'fixed',
+        top: 0,
+        height: '100vh',
         transition: 'width 0.2s ease',
         backgroundColor: '#f0f2f5',
-        cursor: 'pointer',
       }}
       onClick={collapsed ? onToggle : undefined}
     >
       {collapsed ? (
-        <h2
+        <div
           style={{
-            margin: '0 0 8px 0',
-            textAlign: 'center',
-            fontSize: '1.2rem',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            paddingTop: '12px',
+            cursor: 'pointer',
           }}
         >
-          {String(year).slice(-2)}
-        </h2>
+          <h2
+            style={{
+              transform: 'rotate(-90deg)',
+              fontSize: '1.2rem',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {year}
+          </h2>
+        </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            padding: '24px 16px',
+            height: '100%',
+            overflowY: 'auto',
+          }}
+        >
           <div
             onClick={(e) => {
               e.stopPropagation();

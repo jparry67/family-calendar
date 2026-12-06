@@ -1,19 +1,58 @@
 import React from 'react';
-import { getMonthName } from '../utils/dateHelpers';
+import { getMonthName, getMonthCalendarDates } from '../utils/dateHelpers';
+import Day from './Day';
 
-const Month = React.forwardRef(function Month({ year, month }, ref) {
+const DAY_HEADERS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+
+const Month = React.forwardRef(function Month({ year, month, sidebarWidth }, ref) {
+  const dates = getMonthCalendarDates(year, month);
+
   return (
+    <div ref={ref} style={{ padding: '24px 12px', minWidth: '540px', marginLeft: sidebarWidth, transition: 'margin 0.2s ease' }}>
+      {/* Month name */}
+      <h1 style={{ textAlign: 'center', fontSize: '1.5rem', margin: '0 0 12px 0' }}>
+        {getMonthName(month)}
+      </h1>
+
+      {/* Day headers grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(7, 1fr)',
+          gap: '1px',
+        }}
+      >
+        {/* Day-of-week header */}
+        {DAY_HEADERS.map((d) => (
+          <div
+            key={d}
+            style={{
+              backgroundColor: '#fafafa',
+              textAlign: 'center',
+              padding: '8px 0',
+              fontWeight: 'bold',
+              fontSize: '0.5rem',
+              color: '#555',
+            }}
+          >
+            {d}
+          </div>
+        ))}
+    </div>
+
+    {/* Calendar grid */}
     <div
-      ref={ref}
       style={{
-        width: '100%',
-        height: '500px',
-        border: '1px solid black',
+        display: 'grid',
+          gridTemplateColumns: 'repeat(7, 1fr)',
+        border: '1px solid #555',
       }}
     >
-      <h2 style={{ margin: '16px 0 0 16px' }}>
-        {getMonthName(month)}
-      </h2>
+      {/* Date cells */}
+      {dates.map((cell, di) => (
+        <Day key={di} day={cell.day} isCurrentMonth={cell.isCurrentMonth} />
+      ))}
+    </div>
     </div>
   );
 });

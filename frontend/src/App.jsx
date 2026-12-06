@@ -6,17 +6,17 @@ function App({ year }) {
   const [collapsed, setCollapsed] = useState(false);
   const monthRefs = useRef({});
 
-  const sidebarWidth = collapsed ? 48 : 220;
+  const sidebarWidth = collapsed ? 32 : 160;
 
-  const scrollToMonth = (idx) => {
-    const key = `month-${idx}`;
+  const scrollToMonth = (m) => {
+    const key = `month-${m}`;
     const el = monthRefs.current[key];
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const months = Array.from({ length: 12 }, (_, idx) => idx + 1);
+  const months = Array.from({ length: 12 }, (_, idx) => idx);
 
   return (
     <div
@@ -31,7 +31,7 @@ function App({ year }) {
         year={year}
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
-        onMonthClick={scrollToMonth}
+        onMonthClick={(m) => scrollToMonth(m)}
         sidebarWidth={sidebarWidth}
       />
       <main style={{ flex: 1, overflowY: 'auto' }}>
@@ -40,6 +40,7 @@ function App({ year }) {
             key={m}
             year={year}
             month={m}
+            sidebarWidth={sidebarWidth}
             ref={(el) => (monthRefs.current[`month-${m}`] = el)}
           />
         ))}
