@@ -1,20 +1,29 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Month from './components/Month';
 import Sidebar from './components/Sidebar';
 
 function App({ year }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [activeMonth, setActiveMonth] = useState(null);
   const monthRefs = useRef({});
 
   const sidebarWidth = collapsed ? 32 : 160;
 
   const scrollToMonth = (m) => {
+    setActiveMonth(m);
     const key = `month-${m}`;
     const el = monthRefs.current[key];
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    const today = new Date();
+    if (today.getFullYear() === year) {
+      setActiveMonth(today.getMonth());
+    }
+  }, [year]);
 
   const months = Array.from({ length: 12 }, (_, idx) => idx);
 
@@ -29,6 +38,7 @@ function App({ year }) {
     >
       <Sidebar
         year={year}
+        activeMonth={activeMonth}
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
         onMonthClick={(m) => scrollToMonth(m)}
@@ -40,6 +50,7 @@ function App({ year }) {
             key={m}
             year={year}
             month={m}
+            activeMonth={activeMonth}
             sidebarWidth={sidebarWidth}
             ref={(el) => (monthRefs.current[`month-${m}`] = el)}
           />

@@ -8,17 +8,13 @@ function Day({ day, isCurrentMonth }) {
         textAlign: 'center',
         padding: '12px 0',
         minHeight: '80px',
+        fontFamily: "'Nunito', sans-serif",
+        fontSize: '0.95rem',
+        color: isCurrentMonth ? '#1a1a2e' : '#aaa',
+        fontWeight: isCurrentMonth ? 500 : 400,
       }}
     >
-      <span
-        style={{
-          display: 'inline-block',
-          fontSize: '0.9rem',
-          color: isCurrentMonth ? '#000' : '#aaa',
-        }}
-      >
-        {day}
-      </span>
+      {day}
     </div>
   );
 }
