@@ -15,11 +15,11 @@ const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activ
   return (
     <div ref={ref} style={{
       padding: '24px 12px',
-      minWidth: '540px',
+      minWidth: '720px',
       marginLeft: sidebarWidth,
       transition: 'margin 0.2s ease',
       fontFamily: "'Nunito', sans-serif",
-      backgroundColor: isActive ? '#f5f3ff' : 'transparent',
+      backgroundColor: isActive ? '#fdf8e8' : 'transparent',
       borderTop: isActive ? '3px solid #6c63ff' : '3px solid transparent',
     }}>
       {/* Month name */}
@@ -55,7 +55,7 @@ const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activ
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(7, 1fr)',
-        border: '1px solid #555',
+        border: '1px solid #e8ddd0',
       }}>
         {dates.map((cell, di) => (
           <Day

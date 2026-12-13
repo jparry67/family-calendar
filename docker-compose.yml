@@ -3,3 +3,5 @@ services:
     build: .
     ports:
       - "2027:2027"
+    volumes:
+      - ./day_contents.json:/app/day_contents.json

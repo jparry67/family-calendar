@@ -9,13 +9,14 @@ function Sidebar({ year, activeMonth, onMonthClick, collapsed, onToggle, sidebar
     <aside
       style={{
         width: sidebarWidth,
-        borderRight: '1px solid #e0e0e8',
+        borderRight: '1px solid #e8ddd0',
         boxShadow: '2px 0 8px rgba(0,0,0,0.04)',
         position: 'fixed',
+        zIndex: 1000,
         top: 0,
         height: '100vh',
         transition: 'width 0.2s ease',
-        backgroundColor: '#f0f2f5',
+        backgroundColor: '#fdfcf8',
         fontFamily: "'Nunito', sans-serif",
       }}
       onClick={collapsed ? onToggle : undefined}
@@ -36,7 +37,7 @@ function Sidebar({ year, activeMonth, onMonthClick, collapsed, onToggle, sidebar
               fontSize: '1.2rem',
               whiteSpace: 'nowrap',
               fontWeight: 600,
-              color: '#1a1a2e',
+              color: '#6c63ff',
             }}
           >
             {year}
@@ -65,7 +66,7 @@ function Sidebar({ year, activeMonth, onMonthClick, collapsed, onToggle, sidebar
               userSelect: 'none',
             }}
           >
-            <h2 style={{ margin: 0, fontWeight: 700, fontSize: '1.4rem', color: '#1a1a2e' }}>
+            <h2 style={{ margin: 0, fontWeight: 700, fontSize: '1.4rem', color: '#6c63ff' }}>
               {year}
             </h2>
             <ArrowLeftToLine style={{ marginLeft: 'auto', color: '#6c63ff' }} size={18} />
@@ -84,17 +85,17 @@ function Sidebar({ year, activeMonth, onMonthClick, collapsed, onToggle, sidebar
                   border: 'none',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  backgroundColor: m === activeMonth ? '#6c63ff' : '#f0f0f8',
+                  backgroundColor: m === activeMonth ? '#6c63ff' : '#faf6ec',
                   color: m === activeMonth ? '#ffffff' : '#3a3a4a',
                   fontWeight: m === activeMonth ? 600 : 500,
                   fontSize: '0.9rem',
                   transition: 'all 0.15s ease',
                 }}
                 onMouseOver={(e) => {
-                  if (m !== activeMonth) e.currentTarget.style.backgroundColor = '#e8e8f0';
+                  if (m !== activeMonth) e.currentTarget.style.backgroundColor = '#f6f0de';
                 }}
                 onMouseOut={(e) => {
-                  if (m !== activeMonth) e.currentTarget.style.backgroundColor = '#f0f0f8';
+                  if (m !== activeMonth) e.currentTarget.style.backgroundColor = '#faf6ec';
                 }}
               >
                 {getMonthName(m)}

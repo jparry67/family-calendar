@@ -4,11 +4,11 @@ function Day({ day, isCurrentMonth, year, month, value, onChange }) {
   return (
     <div
       style={{
-        border: '1px solid #555',
+        border: '1px solid #e8ddd0',
         position: 'relative',
-        minHeight: '102px',
+        minHeight: '106px',
         fontFamily: "'Nunito', sans-serif",
-        backgroundColor: isCurrentMonth ? '#ffffff' : '#fafafa',
+        backgroundColor: isCurrentMonth ? '#fdfcf8' : '#fdf8ed',
         color: isCurrentMonth ? '#1a1a2e' : '#aaa',
         fontWeight: isCurrentMonth ? 500 : 400,
         fontSize: '0.7rem',
@@ -34,7 +34,7 @@ function Day({ day, isCurrentMonth, year, month, value, onChange }) {
           style={{
             width: '100%',
             height: '100%',
-            padding: '16px 6px 6px 6px',
+            padding: '20px 6px 6px 6px',
             border: 'none',
             outline: 'none',
             resize: 'none',

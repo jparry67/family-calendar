@@ -1,26 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Month from './components/Month';
 import Sidebar from './components/Sidebar';
+import { useCalendarSocket } from './hooks/useCalendarSocket';
 
 function App({ year }) {
   const [collapsed, setCollapsed] = useState(false);
   const [activeMonth, setActiveMonth] = useState(null);
-  const [dayContents, setDayContents] = useState({});
+  const [dayContents, updateDay] = useCalendarSocket(year);
   const monthRefs = useRef({});
 
   const sidebarWidth = collapsed ? 32 : 160;
 
   const handleDayChange = (y, m, d, value) => {
-    setDayContents((prev) => ({
-      ...prev,
-      [y]: {
-        ...(prev[y] || {}),
-        [m]: {
-          ...(prev[y]?.[m] || {}),
-          [d]: value,
-        },
-      },
-    }));
+    updateDay(y, m, d, value);
   };
 
   const scrollToMonth = (m) => {
