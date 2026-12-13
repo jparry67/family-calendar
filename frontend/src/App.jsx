@@ -5,9 +5,23 @@ import Sidebar from './components/Sidebar';
 function App({ year }) {
   const [collapsed, setCollapsed] = useState(false);
   const [activeMonth, setActiveMonth] = useState(null);
+  const [dayContents, setDayContents] = useState({});
   const monthRefs = useRef({});
 
   const sidebarWidth = collapsed ? 32 : 160;
+
+  const handleDayChange = (y, m, d, value) => {
+    setDayContents((prev) => ({
+      ...prev,
+      [y]: {
+        ...(prev[y] || {}),
+        [m]: {
+          ...(prev[y]?.[m] || {}),
+          [d]: value,
+        },
+      },
+    }));
+  };
 
   const scrollToMonth = (m) => {
     setActiveMonth(m);
@@ -52,6 +66,8 @@ function App({ year }) {
             month={m}
             activeMonth={activeMonth}
             sidebarWidth={sidebarWidth}
+            dayContents={dayContents}
+            onDayChange={handleDayChange}
             ref={(el) => (monthRefs.current[`month-${m}`] = el)}
           />
         ))}

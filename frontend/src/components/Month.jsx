@@ -4,9 +4,10 @@ import Day from './Day';
 
 const DAY_HEADERS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
-const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activeMonth }, ref) {
+const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activeMonth, dayContents, onDayChange }, ref) {
   const dates = getMonthCalendarDates(year, month);
   const isActive = month === activeMonth;
+  const monthContents = dayContents[year]?.[month] || {};
 
   const headerColor = isActive ? '#6c63ff' : '#000';
   const monthNameColor = isActive ? '#6c63ff' : '#1a1a2e';
@@ -57,7 +58,15 @@ const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activ
         border: '1px solid #555',
       }}>
         {dates.map((cell, di) => (
-          <Day key={di} day={cell.day} isCurrentMonth={cell.isCurrentMonth} />
+          <Day
+            key={di}
+            day={cell.day}
+            isCurrentMonth={cell.isCurrentMonth}
+            year={year}
+            month={month}
+            value={monthContents[cell.day]}
+            onChange={(y, m, d, value) => onDayChange(y, m, d, value)}
+          />
         ))}
       </div>
     </div>
