@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoInstall',
       manifest: {
-        name: 'Parry Family Calendar',
+        name: 'Parry Family Calendar 2027',
         short_name: 'Family Calendar',
         description: 'Share family events and schedules',
         theme_color: '#ffffff',
