@@ -3,7 +3,7 @@ init_year.py — Initialize a year in day_contents.json with US holidays + birth
 
 Usage:
     python init_year.py 2028        # creates fresh 2028 entry with all holidays + birthdays
-    python init_year.py 2027        # merges missing holidays/birthdays into existing 2027 data
+                                    # or merges missing holidays/birthdays into existing data
 
 All holidays are computed locally (no external API).
 

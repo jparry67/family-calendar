@@ -125,5 +125,6 @@ def handle_day_update(*args):
             log.error(f"WS emit error: {e}")
 
 if __name__ == "__main__":
-    log.info("Starting Flask-SocketIO server on 0.0.0.0:2027")
-    socketio.run(app, host="0.0.0.0", port=2027)
+    port = int(os.environ.get("YEAR", 2027))
+    log.info(f"Starting Flask-SocketIO server on 0.0.0.0:{port}")
+    socketio.run(app, host="0.0.0.0", port=port)

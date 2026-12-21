@@ -3,7 +3,7 @@
  */
 export function getMonthName(month) {
   return new Intl.DateTimeFormat('en-US', { month: 'long' }).format(
-    new Date(2027, month, 1)
+    new Date(2000, month, 1)
   );
 }
 

@@ -1,7 +1,11 @@
 services:
   app:
-    build: .
+    build:
+      args:
+        YEAR: ${YEAR:-2027}
     ports:
-      - "2027:2027"
+      - "${YEAR:-2027}:${YEAR:-2027}"
+    environment:
+      - YEAR=${YEAR:-2027}
     volumes:
       - ./day_contents.json:/app/day_contents.json
