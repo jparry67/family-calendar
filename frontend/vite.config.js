@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'path';
 
-const year = process.env.VITE_YEAR || '2027';
+const year = process.env.YEAR || '2027';
 
 // Simple Vite plugin to substitute the year in the built HTML
 function yearPlugin() {
@@ -25,7 +25,7 @@ function yearPlugin() {
 }
 
 export default defineConfig({
-  envDir: path.resolve(__dirname, '..'),
+  envPrefix: 'YEAR',
   plugins: [react(), yearPlugin(), VitePWA({
     registerType: 'autoInstall',
     manifest: {
