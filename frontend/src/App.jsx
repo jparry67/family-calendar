@@ -27,7 +27,7 @@ function App({ year }) {
   useEffect(() => {
     const today = new Date();
     if (today.getFullYear() === year) {
-      setActiveMonth(today.getMonth());
+      scrollToMonth(today.getMonth());
     }
   }, [year]);
 
