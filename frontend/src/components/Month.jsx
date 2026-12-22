@@ -64,7 +64,7 @@ const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activ
             isCurrentMonth={cell.isCurrentMonth}
             year={year}
             month={month}
-            value={monthContents[cell.day]}
+            events={monthContents[cell.day] || []}
             onChange={(y, m, d, value) => onDayChange(y, m, d, value)}
           />
         ))}
