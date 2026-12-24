@@ -4,7 +4,7 @@ import Day from './Day';
 
 const DAY_HEADERS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
-const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activeMonth, dayContents, onDayChange }, ref) {
+const Month = React.forwardRef(function Month({ year, month, activeMonth, dayContents, onDayChange }, ref) {
   const dates = getMonthCalendarDates(year, month);
   const isActive = month === activeMonth;
   const monthContents = dayContents[year]?.[month] || {};
@@ -16,8 +16,6 @@ const Month = React.forwardRef(function Month({ year, month, sidebarWidth, activ
     <div ref={ref} style={{
       padding: '24px 12px',
       minWidth: '720px',
-      marginLeft: sidebarWidth,
-      transition: 'margin 0.2s ease',
       fontFamily: "'Nunito', sans-serif",
       backgroundColor: isActive ? '#fdf8e8' : 'transparent',
       borderTop: isActive ? '3px solid #6c63ff' : '3px solid transparent',

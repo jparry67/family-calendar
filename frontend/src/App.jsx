@@ -1,13 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Month from './components/Month';
 import Sidebar from './components/Sidebar';
+import FamilyView from './components/FamilyView';
 import { useCalendarSocket } from './hooks/useCalendarSocket';
 
 function App({ year }) {
   const [collapsed, setCollapsed] = useState(false);
   const [activeMonth, setActiveMonth] = useState(null);
+  const [familyView, setFamilyView] = useState(false);
   const [dayContents, updateDay] = useCalendarSocket(year);
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [filteredMemberIds, setFilteredMemberIds] = useState([]);
   const monthRefs = useRef({});
+
+  useEffect(() => {
+    fetch("/api/family-members")
+      .then((r) => r.json())
+      .then((members) => setFamilyMembers(members))
+      .catch((e) => console.error("Failed to load family members:", e));
+  }, []);
 
   const sidebarWidth = collapsed ? 32 : 160;
 
@@ -34,14 +45,12 @@ function App({ year }) {
   const months = Array.from({ length: 12 }, (_, idx) => idx);
 
   return (
-    <div
-      style={{
-        height: '100vh',
-        display: 'flex',
-        fontFamily: 'sans-serif',
-        overflow: 'hidden',
-      }}
-    >
+    <div style={{
+      height: '100vh',
+      display: 'flex',
+      fontFamily: 'sans-serif',
+      overflow: 'hidden',
+    }}>
       <Sidebar
         year={year}
         activeMonth={activeMonth}
@@ -49,20 +58,27 @@ function App({ year }) {
         onToggle={() => setCollapsed((c) => !c)}
         onMonthClick={(m) => scrollToMonth(m)}
         sidebarWidth={sidebarWidth}
+        onEditFamily={() => setFamilyView(true)}
+        familyView={familyView}
+        familyMembers={familyMembers}
+        onFilteredChange={setFilteredMemberIds}
       />
-      <main style={{ flex: 1, overflowY: 'auto' }}>
-        {months.map((m) => (
-          <Month
-            key={m}
-            year={year}
-            month={m}
-            activeMonth={activeMonth}
-            sidebarWidth={sidebarWidth}
-            dayContents={dayContents}
-            onDayChange={handleDayChange}
-            ref={(el) => (monthRefs.current[`month-${m}`] = el)}
-          />
-        ))}
+      <main style={{ flex: 1, overflowY: 'auto', marginLeft: sidebarWidth, transition: 'margin-left 0.2s ease' }}>
+        {familyView ? (
+          <FamilyView onBack={() => setFamilyView(false)} familyMembers={familyMembers} />
+        ) : (
+          months.map((m) => (
+            <Month
+              key={m}
+              year={year}
+              month={m}
+              activeMonth={activeMonth}
+              dayContents={dayContents}
+              onDayChange={handleDayChange}
+              ref={(el) => (monthRefs.current[`month-${m}`] = el)}
+            />
+          ))
+        )}
       </main>
     </div>
   );

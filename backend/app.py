@@ -73,6 +73,19 @@ def api_get_day_contents():
     log.info("REST GET /api/day-contents")
     return jsonify(load_data())
 
+
+@app.route("/api/family-members")
+def api_get_family_members():
+    fp = os.path.join("/app", "family_members.json")
+    try:
+        with open(fp, "r") as f:
+            members = json.load(f)
+            log.info(f"REST GET /api/family-members: {len(members)} members")
+            return jsonify(members)
+    except (FileNotFoundError, json.JSONDecodeError, IOError, OSError) as e:
+        log.error(f"Error loading family members: {e}")
+        return jsonify([]), 404
+
 @app.route("/api/health")
 def health():
     return {"status": "ok", "message": "Hello from Flask!"}
