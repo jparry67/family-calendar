@@ -4,6 +4,19 @@ import Sidebar from './components/Sidebar';
 import FamilyView from './components/FamilyView';
 import { useCalendarSocket } from './hooks/useCalendarSocket';
 
+async function saveFamilyMembers(members) {
+  const res = await fetch('/api/family-members', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(members),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'Failed to save');
+  }
+  return res.json();
+}
+
 function App({ year }) {
   const [collapsed, setCollapsed] = useState(false);
   const [activeMonth, setActiveMonth] = useState(null);
@@ -24,6 +37,11 @@ function App({ year }) {
 
   const handleDayChange = (y, m, d, value) => {
     updateDay(y, m, d, value);
+  };
+
+  const handleUpdateMembers = async (updatedList) => {
+    setFamilyMembers(updatedList);
+    await saveFamilyMembers(updatedList);
   };
 
   const scrollToMonth = (m) => {
@@ -65,7 +83,11 @@ function App({ year }) {
       />
       <main style={{ flex: 1, overflowY: 'auto', marginLeft: sidebarWidth, transition: 'margin-left 0.2s ease' }}>
         {familyView ? (
-          <FamilyView onBack={() => setFamilyView(false)} familyMembers={familyMembers} />
+          <FamilyView
+            onBack={() => setFamilyView(false)}
+            familyMembers={familyMembers}
+            onUpdateMembers={handleUpdateMembers}
+          />
         ) : (
           months.map((m) => (
             <Month

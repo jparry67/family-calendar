@@ -27,6 +27,23 @@ def _get_lock_fd():
         lock_file = open(lock_path, "w")
     return lock_file
 
+def _ensure_family_file():
+    """Create family_members.json with [] if it doesn't exist (fixes Docker bind-mount directory issue)."""
+    fp = os.path.join("/app", "family_members.json")
+    if os.path.isdir(fp):
+        # Docker created a directory instead of a file — remove it and write the file.
+        try:
+            os.rmdir(fp)
+        except OSError:
+            log.warning(f"Could not remove directory {fp}, will try writing inside it")
+    if not os.path.exists(fp):
+        try:
+            with open(fp, "w") as f:
+                json.dump([], f)
+            log.info(f"Initialized empty family_members.json")
+        except OSError as e:
+            log.error(f"Could not initialize family_members.json: {e}")
+
 def load_data():
     try:
         if os.path.exists(DATA_FILE):
@@ -86,6 +103,21 @@ def api_get_family_members():
         log.error(f"Error loading family members: {e}")
         return jsonify([]), 404
 
+@app.route("/api/family-members", methods=["PUT"])
+def api_update_family_members():
+    fp = os.path.join("/app", "family_members.json")
+    try:
+        members = request.get_json()
+        if not isinstance(members, list):
+            return jsonify({"error": "Expected a list of members"}), 400
+        with open(fp, "w") as f:
+            json.dump(members, f, indent=2)
+        log.info(f"REST PUT /api/family-members: saved {len(members)} members")
+        return jsonify(members), 200
+    except (FileNotFoundError, json.JSONDecodeError, IOError, OSError) as e:
+        log.error(f"Error saving family members: {e}")
+        return jsonify({"error": str(e)}), 500
+
 @app.route("/api/health")
 def health():
     return {"status": "ok", "message": "Hello from Flask!"}
@@ -138,6 +170,7 @@ def handle_day_update(*args):
             log.error(f"WS emit error: {e}")
 
 if __name__ == "__main__":
+    _ensure_family_file()
     port = int(os.environ.get("YEAR", 2027))
     log.info(f"Starting Flask-SocketIO server on 0.0.0.0:{port}")
     socketio.run(app, host="0.0.0.0", port=port)
