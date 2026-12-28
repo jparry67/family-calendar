@@ -8,5 +8,4 @@ services:
     environment:
       - YEAR=${YEAR:-2027}
     volumes:
-      - ./day_contents.json:/app/day_contents.json
-      - ./family_members.json:/app/family_members.json
+      - ./app_data:/app/app_data

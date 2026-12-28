@@ -6,6 +6,11 @@ import fcntl
 import logging
 import sys
 
+DATA_DIR = os.path.join("/app", "app_data")
+DAY_CONTENTS_FILE = os.path.join(DATA_DIR, "day_contents.json")
+FAMILY_MEMBERS_FILE = os.path.join(DATA_DIR, "family_members.json")
+LOCK_FILE = os.path.join(DATA_DIR, ".lock")
+
 # Configure logging to flush every line
 logging.basicConfig(
     stream=sys.stdout,
@@ -17,37 +22,18 @@ log = logging.getLogger(__name__)
 app = Flask(__name__, static_folder=os.path.abspath("frontend/dist"), static_url_path="/")
 socketio = SocketIO(app, cors_allowed_origins="*")
 
-DATA_FILE = os.path.join("/app", "day_contents.json")
-lock_file = None
+lock_fd = None
 
 def _get_lock_fd():
-    global lock_file
-    if lock_file is None or lock_file.closed:
-        lock_path = DATA_FILE + ".lock"
-        lock_file = open(lock_path, "w")
-    return lock_file
-
-def _ensure_family_file():
-    """Create family_members.json with [] if it doesn't exist (fixes Docker bind-mount directory issue)."""
-    fp = os.path.join("/app", "family_members.json")
-    if os.path.isdir(fp):
-        # Docker created a directory instead of a file — remove it and write the file.
-        try:
-            os.rmdir(fp)
-        except OSError:
-            log.warning(f"Could not remove directory {fp}, will try writing inside it")
-    if not os.path.exists(fp):
-        try:
-            with open(fp, "w") as f:
-                json.dump([], f)
-            log.info(f"Initialized empty family_members.json")
-        except OSError as e:
-            log.error(f"Could not initialize family_members.json: {e}")
+    global lock_fd
+    if lock_fd is None or lock_fd.closed:
+        lock_fd = open(LOCK_FILE, "w")
+    return lock_fd
 
 def load_data():
     try:
-        if os.path.exists(DATA_FILE):
-            with open(DATA_FILE, "r") as f:
+        if os.path.exists(DAY_CONTENTS_FILE):
+            with open(DAY_CONTENTS_FILE, "r") as f:
                 return json.load(f)
     except (json.JSONDecodeError, IOError, OSError) as e:
         log.error(f"Error loading data: {e}")
@@ -58,7 +44,7 @@ def save_data(data):
         fd = _get_lock_fd()
         fcntl.flock(fd, fcntl.LOCK_EX)
         try:
-            with open(DATA_FILE, "w") as f:
+            with open(DAY_CONTENTS_FILE, "w") as f:
                 json.dump(data, f, indent=2)
         finally:
             fcntl.flock(fd, fcntl.LOCK_UN)
@@ -93,9 +79,8 @@ def api_get_day_contents():
 
 @app.route("/api/family-members")
 def api_get_family_members():
-    fp = os.path.join("/app", "family_members.json")
     try:
-        with open(fp, "r") as f:
+        with open(FAMILY_MEMBERS_FILE, "r") as f:
             members = json.load(f)
             log.info(f"REST GET /api/family-members: {len(members)} members")
             return jsonify(members)
@@ -105,12 +90,11 @@ def api_get_family_members():
 
 @app.route("/api/family-members", methods=["PUT"])
 def api_update_family_members():
-    fp = os.path.join("/app", "family_members.json")
     try:
         members = request.get_json()
         if not isinstance(members, list):
             return jsonify({"error": "Expected a list of members"}), 400
-        with open(fp, "w") as f:
+        with open(FAMILY_MEMBERS_FILE, "w") as f:
             json.dump(members, f, indent=2)
         log.info(f"REST PUT /api/family-members: saved {len(members)} members")
         return jsonify(members), 200
@@ -170,7 +154,6 @@ def handle_day_update(*args):
             log.error(f"WS emit error: {e}")
 
 if __name__ == "__main__":
-    _ensure_family_file()
     port = int(os.environ.get("YEAR", 2027))
     log.info(f"Starting Flask-SocketIO server on 0.0.0.0:{port}")
     socketio.run(app, host="0.0.0.0", port=port)
