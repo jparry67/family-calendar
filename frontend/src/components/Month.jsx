@@ -4,7 +4,7 @@ import Day from './Day';
 
 const DAY_HEADERS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
-const Month = React.forwardRef(function Month({ year, month, activeMonth, dayContents, onDayChange }, ref) {
+const Month = React.forwardRef(function Month({ year, month, activeMonth, dayContents, onDayChange, familyMembers = [], filteredMemberIds = [] }, ref) {
   const dates = getMonthCalendarDates(year, month);
   const isActive = month === activeMonth;
   const monthContents = dayContents[year]?.[month] || {};
@@ -64,6 +64,8 @@ const Month = React.forwardRef(function Month({ year, month, activeMonth, dayCon
             month={month}
             events={monthContents[cell.day] || []}
             onChange={(y, m, d, value) => onDayChange(y, m, d, value)}
+            familyMembers={familyMembers}
+            filteredMemberIds={filteredMemberIds}
           />
         ))}
       </div>

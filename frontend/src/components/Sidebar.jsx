@@ -1,26 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeftToLine, Edit3, Check } from 'lucide-react';
-import { getMonthName } from '../utils/dateHelpers';
+import { getMonthName } from '../utils/dateHelpers'
 
-function lightenColor(hex, amount = 0.2) {
-  hex = hex.replace('#', '');
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-  const nr = Math.round(r + (255 - r) * amount);
-  const ng = Math.round(g + (255 - g) * amount);
-  const nb = Math.round(b + (255 - b) * amount);
-  return '#' + [nr, ng, nb].map(c => c.toString(16).padStart(2, '0')).join('');
-}
+import { memberBgColor, memberFilterBgColor, lightHoverColor } from '../utils/colorHelpers';
 
 const dividerStyle = { height: '1px', backgroundColor: '#e8ddd0' };
 
 function Sidebar({ year, activeMonth, onMonthClick, collapsed, onToggle, sidebarWidth, onEditFamily, familyView = false, familyMembers = [], onFilteredChange }) {
   const [filteredMemberIds, setFilteredMemberIds] = useState([]);
+
   useEffect(() => {
-    console.log("Sidebar familyMembers:", familyMembers, "filtered:", filteredMemberIds);
     if (onFilteredChange) onFilteredChange(filteredMemberIds);
-  }, [familyMembers, filteredMemberIds]);
+  }, [filteredMemberIds, onFilteredChange]);
 
   const months = Array.from({ length: 12 }, (_, idx) => idx);
 
@@ -68,9 +59,9 @@ function Sidebar({ year, activeMonth, onMonthClick, collapsed, onToggle, sidebar
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center', marginTop: 'auto', paddingBottom: '24px' }}>
               {familyMembers.map((member) => {
                 const isFiltered = filteredMemberIds.includes(member.id);
-                const defaultBg = lightenColor(member.color || '#ccc', 0.65);
-                const filterBg = lightenColor(member.color || '#ccc', 0.85);
-                const hoverBg = lightenColor(member.color || '#ccc', 0.85);
+                const defaultBg = memberBgColor(member.color);
+                const filterBg = memberFilterBgColor(member.color);
+                const hoverBg = lightHoverColor(member.color);
                 return (
                   <div
                     key={member.id}
@@ -196,9 +187,9 @@ function Sidebar({ year, activeMonth, onMonthClick, collapsed, onToggle, sidebar
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {familyMembers.map((member) => {
                   const isFiltered = filteredMemberIds.includes(member.id);
-                  const defaultBg = lightenColor(member.color || '#ccc', 0.65);
-                  const filterBg = lightenColor(member.color || '#ccc', 0.85);
-                  const hoverBg = lightenColor(member.color || '#ccc', 0.85);
+                  const defaultBg = memberBgColor(member.color);
+                  const filterBg = memberFilterBgColor(member.color);
+                  const hoverBg = lightHoverColor(member.color);
                   return (
                     <div
                       key={member.id}

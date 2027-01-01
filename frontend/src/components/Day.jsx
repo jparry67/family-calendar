@@ -1,5 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useMemo } from 'react';
 import EventModal from './EventModal';
+import { memberGradientStyle, memberGradientHoverStyle } from '../utils/colorHelpers';
 
 const chipBase = {
   backgroundColor: '#e8e8e8',
@@ -23,48 +24,55 @@ const plusChip = {
   backgroundColor: '#f5f5f5',
 };
 
-function Day({ day, isCurrentMonth, year, month, events, onChange }) {
+function Day({ day, isCurrentMonth, year, month, events, onChange, familyMembers = [], filteredMemberIds = [] }) {
+  const editingIndexRef = useRef(-1);
   const [showModal, setShowModal] = useState(false);
   const [editTitle, setEditTitle] = useState('');
-  const [editingIndex, setEditingIndex] = useState(-1);
+  const [hoveredIdx, setHoveredIdx] = useState(null);
 
-  const openModal = useCallback((event) => {
-    const idx = events.indexOf(event);
+  const openModal = useCallback((event, index) => {
+    editingIndexRef.current = index;
     setEditTitle(event ? event.title : '');
-    setEditingIndex(idx >= 0 ? idx : -1);
     setShowModal(true);
-  }, [events]);
+  }, []);
 
   const closeModal = useCallback(() => {
     setShowModal(false);
     setEditTitle('');
-    setEditingIndex(-1);
+    editingIndexRef.current = -1;
   }, []);
 
-  const handleSave = useCallback((newTitle) => {
-    const newEvents = events.map((e) => ({ ...e }));
-    if (editingIndex === -1) {
-      // + chip: add a new event
-      newEvents.push({ title: newTitle });
+  const handleSave = useCallback((newTitle, members) => {
+    const idx = editingIndexRef.current;
+    const currentEvents = events;
+    const newEvents = currentEvents.map((e) => ({ ...e }));
+    if (idx === -1) {
+      newEvents.push({ title: newTitle, members: members ?? undefined });
     } else {
-      // existing chip: update this event
-      newEvents[editingIndex] = { ...newEvents[editingIndex], title: newTitle };
+      newEvents[idx] = { ...newEvents[idx], title: newTitle, members: members ?? undefined };
     }
     onChange(year, month, day, newEvents);
     closeModal();
-  }, [events, editingIndex, year, month, day, onChange, closeModal]);
+  }, [year, month, day, onChange, closeModal, events]);
 
   const handleDelete = useCallback(() => {
-    const newEvents = editingIndex >= 0
-      ? events.filter((_, i) => i !== editingIndex)
+    const idx = editingIndexRef.current;
+    const currentEvents = events;
+    const newEvents = idx >= 0
+      ? currentEvents.filter((_, i) => i !== idx)
       : [];
     onChange(year, month, day, newEvents);
     closeModal();
-  }, [events, editingIndex, year, month, day, onChange, closeModal]);
+  }, [year, month, day, onChange, closeModal, events]);
 
-  const handleEdit = useCallback(() => {
-    // No-op: edit mode is automatic
-  }, []);
+  const visibleEvents = useMemo(() => {
+    if (filteredMemberIds.length === 0) return events;
+    return events.filter(event => {
+      const eventMembers = event.members;
+      if (!eventMembers) return true;
+      return eventMembers.some(mid => !filteredMemberIds.includes(mid));
+    });
+  }, [events, filteredMemberIds]);
 
   return (
     <div
@@ -82,11 +90,12 @@ function Day({ day, isCurrentMonth, year, month, events, onChange }) {
       <EventModal
         isOpen={showModal}
         initialTitle={editTitle}
-        isNew={editingIndex === -1}
+        isNew={editingIndexRef.current === -1}
         onClose={closeModal}
-        onEdit={handleEdit}
         onDelete={handleDelete}
         onSave={handleSave}
+        familyMembers={familyMembers}
+        existingMembers={editingIndexRef.current >= 0 ? events[editingIndexRef.current]?.members ?? [] : []}
       />
 
       <span
@@ -103,26 +112,6 @@ function Day({ day, isCurrentMonth, year, month, events, onChange }) {
         {day}
       </span>
       {isCurrentMonth && (
-        // <textarea
-        //   value={value || ''}
-        //   onChange={(e) => onChange(year, month, day, e.target.value)}
-        //   style={{
-        //     width: '100%',
-        //     height: '100%',
-        //     padding: '20px 6px 6px 6px',
-        //     border: 'none',
-        //     outline: 'none',
-        //     resize: 'none',
-        //     backgroundColor: 'transparent',
-        //     fontFamily: "'Nunito', sans-serif",
-        //     fontSize: '0.7rem',
-        //     color: '#1a1a2e',
-        //     overflow: 'auto',
-        //     boxSizing: 'border-box',
-        //     lineHeight: '1.4',
-        //   }}
-        //   rows={5}
-        // />
         <div
           style={{
             width: '100%',
@@ -140,20 +129,31 @@ function Day({ day, isCurrentMonth, year, month, events, onChange }) {
             lineHeight: '1.4',
           }}
         >
-          {events.map((event, ei) => (
-            <div
-              key={ei}
-              style={chipBase}
-              onClick={() => openModal(event)}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#ccc'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#e8e8e8'; }}
-            >
-              {event.title}
-            </div>
-          ))}
+          {visibleEvents.map((event, vi) => {
+            const idx = events.indexOf(event);
+            if (idx === -1) return null;
+            const hasMembers = event.members && event.members.length > 0;
+            const gradientStyle = hasMembers ? memberGradientStyle(event.members, familyMembers) : { background: '#e8e8e8' };
+            const hoverGradientStyle = hasMembers ? memberGradientHoverStyle(event.members, familyMembers) : { background: '#ccc' };
+            const isHovered = hoveredIdx === idx;
+            return (
+              <div
+                key={idx}
+                style={{
+                  ...chipBase,
+                  ...(isHovered ? hoverGradientStyle : gradientStyle),
+                }}
+                onClick={() => openModal(event, idx)}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+              >
+                {event.title}
+              </div>
+            );
+          })}
           <div
             style={plusChip}
-            onClick={() => openModal()}
+            onClick={() => openModal(null, -1)}
             onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e0e0e0'; }}
             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f5f5f5'; }}
           >

@@ -1,21 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, Pencil } from 'lucide-react';
 import MemberEditPopup from './MemberEditPopup';
+import { memberBgColor } from '../utils/colorHelpers';
 
 function randomId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-function lightenColor(hex, amount = 0.3) {
-  hex = hex.replace('#', '');
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-  const nr = Math.round(r + (255 - r) * amount);
-  const ng = Math.round(g + (255 - g) * amount);
-  const nb = Math.round(b + (255 - b) * amount);
-  return '#' + [nr, ng, nb].map(c => c.toString(16).padStart(2, '0')).join('');
-}
 
 function FamilyView({ onBack, familyMembers = [], onUpdateMembers }) {
   const [editingMember, setEditingMember] = useState(null);
@@ -102,7 +93,7 @@ function FamilyView({ onBack, familyMembers = [], onUpdateMembers }) {
               justifyContent: 'space-between',
               padding: '16px',
               borderRadius: '12px',
-              backgroundColor: lightenColor(member.color || '#ccc', 0.65),
+              backgroundColor: memberBgColor(member.color),
               border: '1.5px solid ' + (member.color || '#ccc'),
             }}
           >

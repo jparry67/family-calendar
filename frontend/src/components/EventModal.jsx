@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { memberBgColor, memberSelectedBgColor, lightHoverColor } from '../utils/colorHelpers';
 
 const modalBtn = {
   padding: '8px 20px',
@@ -23,25 +24,36 @@ const editBtn = { ...modalBtn, backgroundColor: '#6c63ff' };
 const saveActiveBtn = { ...modalBtn, backgroundColor: '#6c63ff' };
 const saveDisabledBtn = { ...modalBtn, backgroundColor: '#b0aadf', opacity: 0.7, cursor: 'default' };
 
-function EventModal({ isOpen, initialTitle, isNew, onClose, onEdit, onDelete, onSave }) {
+function EventModal({ isOpen, initialTitle, isNew, onClose, onEdit, onDelete, onSave, familyMembers = [], existingMembers = [] }) {
   const [title, setTitle] = useState('');
   const [editMode, setEditMode] = useState(false);
   const [saveHovered, setSaveHovered] = useState(false);
+  const [selectedMembers, setSelectedMembers] = useState([]);
 
   useEffect(() => {
     if (isOpen) {
       setTitle(initialTitle);
       setEditMode(isNew);
+      setSelectedMembers(isNew ? [] : (existingMembers || []));
     }
-  }, [isOpen, initialTitle, isNew]);
+  }, [isOpen, initialTitle, isNew, existingMembers]);
 
   if (!isOpen) return null;
 
   const isValid = title.trim().length > 0;
 
+  const toggleMember = (memberId) => {
+    setSelectedMembers(prev =>
+      prev.includes(memberId)
+        ? prev.filter(id => id !== memberId)
+        : [...prev, memberId]
+    );
+  };
+
   const handleSave = () => {
     if (!isValid) return;
-    onSave(title.trim());
+    const members = selectedMembers.length > 0 ? selectedMembers : null;
+    onSave(title.trim(), members);
   };
 
   const handleEdit = () => {
@@ -82,6 +94,7 @@ function EventModal({ isOpen, initialTitle, isNew, onClose, onEdit, onDelete, on
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
+          fontFamily: "'Nunito', sans-serif",
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -107,6 +120,54 @@ function EventModal({ isOpen, initialTitle, isNew, onClose, onEdit, onDelete, on
                 boxSizing: 'border-box',
               }}
             />
+
+            {/* Family member checkboxes */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {familyMembers.map((member) => {
+                const isChecked = selectedMembers.includes(member.id);
+                const chipBg = isChecked ? memberSelectedBgColor(member.color) : memberBgColor(member.color);
+                return (
+                  <div
+                    key={member.id}
+                    onClick={() => toggleMember(member.id)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '6px 10px',
+                      borderRadius: 8,
+                      backgroundColor: isChecked ? memberBgColor(member.color) : '#f9f9f9',
+                      cursor: 'pointer',
+                      border: isChecked ? `1.5px solid ${member.color}` : '1.5px solid #e8ddd0',
+                      transition: 'all 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = lightHoverColor(member.color); }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = isChecked ? memberBgColor(member.color) : '#f9f9f9'; }}
+                  >
+                    {/* Checkbox */}
+                    <div style={{
+                      width: 18,
+                      height: 18,
+                      borderRadius: 4,
+                      backgroundColor: isChecked ? (member.color || '#6c63ff') : 'transparent',
+                      border: isChecked ? 'none' : `1.5px solid #ccc`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      transition: 'all 0.15s ease',
+                    }}>
+                      {isChecked && (
+                        <span style={{ color: 'white', fontSize: '0.7rem', fontWeight: 700 }}>✓</span>
+                      )}
+                    </div>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 500, color: member.color || '#3a3a4a' }}>
+                      {member.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button
                 onClick={onClose}

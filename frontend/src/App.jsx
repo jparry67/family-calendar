@@ -79,6 +79,7 @@ function App({ year }) {
         onEditFamily={() => setFamilyView(true)}
         familyView={familyView}
         familyMembers={familyMembers}
+        filteredMemberIds={filteredMemberIds}
         onFilteredChange={setFilteredMemberIds}
       />
       <main style={{ flex: 1, overflowY: 'auto', marginLeft: sidebarWidth, transition: 'margin-left 0.2s ease' }}>
@@ -98,6 +99,8 @@ function App({ year }) {
               dayContents={dayContents}
               onDayChange={handleDayChange}
               ref={(el) => (monthRefs.current[`month-${m}`] = el)}
+              familyMembers={familyMembers}
+              filteredMemberIds={filteredMemberIds}
             />
           ))
         )}
